@@ -1,90 +1,146 @@
-# Medical-RAG
+## Medical-RAG
+AI-Powered Medical Question Answering using Retrieval-Augmented Generation
 
-A Retrieval-Augmented Generation (RAG) system designed for medical question answering. This project uses a local LLM (Meditron 7B), PubMedBERT embeddings, and Qdrant vector database to provide accurate and context-aware answers from medical documents.
+Medical-RAG is a privacy-preserving, retrieval-augmented generation (RAG) system designed to answer medical questions accurately and contextually using verified medical documents.
+The system combines domain-specific embeddings, a local large language model, and a vector database to minimize hallucinations and ensure reliable responses.
 
-## Features
+## Project Overview
 
-- **Document Ingestion**: Parses PDF documents and creates vector embeddings.
-- **Vector Store**: Uses Qdrant for efficient similarity search.
-- **Local LLM**: Utilizes `meditron-7b` via `ctransformers` for privacy-preserving, local inference.
-- **Web Interface**: A FastAPI-based web UI for interacting with the system.
-- **Custom Embeddings**: Uses `NeuML/pubmedbert-base-embeddings` specifically tuned for medical text.
+Traditional LLMs can hallucinate, which is risky in medical applications.
+Medical-RAG addresses this by grounding responses strictly in retrieved medical documents instead of relying on the LLM’s internal knowledge.
+
+Key design goals:
+
+Accuracy through retrieval-based grounding
+
+Privacy via local LLM inference
+
+Reduced hallucinations through controlled context injection
+
+## Architecture Overview
+
+Medical documents are ingested and converted into embeddings
+
+Embeddings are stored in a Qdrant vector database
+
+User queries are embedded and matched using similarity search
+
+Retrieved medical context is passed to a local LLM (Meditron 7B)
+
+The LLM generates answers only from retrieved evidence
+
+Key Features
+
+✅ Retrieval-Augmented Generation (RAG) pipeline
+✅ Medical-domain embeddings using PubMedBERT
+✅ Local LLM inference using Meditron 7B (GGUF)
+✅ Privacy-preserving, offline-capable architecture
+✅ Vector similarity search with Qdrant
+✅ FastAPI-based web interface
+✅ Reduced hallucinations via controlled retrieval
+
+## Tech Stack
+Core AI / ML
+
+Meditron 7B (GGUF) – Domain-specific medical LLM
+PubMedBERT embeddings – Medical-text–optimized embeddings
+RAG & Data Layer
+Qdrant – Vector database for similarity search
+LangChain – RAG pipeline orchestration
+Backend
+FastAPI – API and web interface
+CTransformers – Local GGUF model inference
+
+## System Components
+
+Component	Description
+Document Ingestion	Parses PDFs, chunks text, generates embeddings
+Vector Store	Stores embeddings and metadata in Qdrant
+Retriever	Finds top-K relevant medical passages
+Generator	Local LLM generates context-aware answers
+Web API	FastAPI interface for user interaction
+Model & Embeddings
+Local LLM
+
+Model: Meditron 7B
+Format: GGUF (.gguf)
+Inference: Local, offline, privacy-safe
+
+Embeddings
+Model: NeuML/pubmedbert-base-embeddings
+Optimized for medical terminology and semantics
+Responsible AI & Safety
+LLM responses are restricted to retrieved context
+No retrieval → no answer
+Low-temperature generation to reduce randomness
+Designed to minimize medical hallucinations
+
+⚠️ This system is intended for informational purposes only and does not provide medical advice.
 
 ## Prerequisites
 
-- Python 3.8+
-- [Qdrant](https://qdrant.tech/) running locally (default: `localhost:6333`)
-- A local GGUF model file (specifically `meditron-7b.Q4_K_M.gguf`)
+Python 3.8+
+Qdrant running locally (localhost:6333)
+Local GGUF model file:
+meditron-7b.Q4_K_M.gguf
 
-## Installation
+## Installation & Setup
 
-1.  **Clone the repository:**
-    ```bash
-    git clone <repository-url>
-    cd Medical-RAG
-    ```
+Clone the repository
+git clone https://github.com/Kes104/Medical-RAG.git
+cd Medical-RAG
 
-2.  **Install dependencies:**
-    ```bash
-    pip install -r req.txt
-    ```
+Install dependencies
+pip install -r req.txt
 
-3.  **Setup Qdrant:**
-    Ensure you have a Qdrant instance running. You can run it using Docker:
-    ```bash
-    docker run -p 6333:6333 qdrant/qdrant
-    ```
+Run Qdrant
+docker run -p 6333:6333 qdrant/qdrant
 
-4.  **Download the Model:**
-    Create a `models` directory and download the `meditron-7b.Q4_K_M.gguf` model into it.
-    ```bash
-    mkdir models
-    # Download the model file and place it in models/ directory
-    ```
+Download the LLM
+mkdir models
+# Place meditron-7b.Q4_K_M.gguf inside models/
 
-## Usage
+Usage
+1. Ingest Medical Documents
 
-### 1. Ingest Data
+Place medical PDFs inside the data/ directory and run:
 
-Place your medical PDF documents in the `data/` directory. Then run the ingestion script to process the documents and populate the vector database:
-
-```bash
 python ingest.py
-```
-This will split the documents, generate embeddings, and store them in Qdrant.
 
-### 2. Run the Web Application
+This step:
 
-Start the FastAPI server:
+Splits documents into chunks
+Generates embeddings
+Indexes them into Qdrant
 
-```bash
+2. Run the Application
 uvicorn rag:app --reload
-```
 
-Access the web interface at `http://localhost:8000`.
+Access the web interface at:
 
-### 3. Test Retrieval (Optional)
+http://localhost:8000
 
-You can test the retrieval component independently using:
-
-```bash
+3. Test Retrieval (Optional)
 python retriever.py
-```
 
 ## Project Structure
 
-- `ingest.py`: Script to load PDFs, create embeddings, and index them in Qdrant.
-- `rag.py`: Main FastAPI application handling the RAG pipeline and web interface.
-- `retriever.py`: Utility script to test the retrieval logic.
-- `templates/`: Contains the HTML templates for the web UI.
-- `data/`: Directory to store input PDF documents.
-- `models/`: Directory to store the local LLM model (user created).
-- `req.txt`: Python dependencies.
+Medical-RAG/
+│
+├── ingest.py        # PDF ingestion & embedding pipeline
+├── rag.py           # FastAPI app + RAG logic
+├── retriever.py     # Retrieval testing utility
+├── templates/       # Web UI templates
+├── data/            # Medical PDF documents
+├── models/          # Local LLM (user-provided)
+├── req.txt          # Python dependencies
 
-## Technologies Used
+What This Project Demonstrates
 
-- **LangChain**: Framework for LLM applications.
-- **FastAPI**: Web framework for the API and UI.
-- **Qdrant**: Vector database.
-- **Sentence Transformers**: For generating embeddings (`pubmedbert`).
-- **CTransformers**: For running GGUF models locally.
+- Practical Retrieval-Augmented Generation (RAG) for document-grounded question answering
+- End-to-end PDF document ingestion and embedding pipeline
+- Vector database–driven semantic search using Qdrant
+- Local LLM inference with a GGUF model for privacy-preserving deployment
+- Embedding-based similarity retrieval for contextual answer generation
+- FastAPI-based backend and web interface for interactive querying
+- Modular ML system design separating ingestion, retrieval, and generation logic
